@@ -957,12 +957,16 @@ final class Period implements JsonSerializable
             if ($period->startDate > $startDate) {
                 $bounds = $bounds->replaceStart($period->bounds);
                 $startDate = $period->startDate;
+            } elseif ($period->startDate == $startDate && !$period->bounds->isStartIncluded()) {
+                $bounds = $bounds->excludeStart();
             }
 
             $endDate = $carry->endDate;
             if ($period->endDate < $endDate) {
                 $bounds = $bounds->replaceEnd($period->bounds);
                 $endDate = $period->endDate;
+            } elseif ($period->endDate == $endDate && !$period->bounds->isEndIncluded()) {
+                $bounds = $bounds->excludeEnd();
             }
 
             $intersect = new self($startDate, $endDate, $bounds);
@@ -1004,6 +1008,8 @@ final class Period implements JsonSerializable
                     $carry->endDate,
                     $carry->bounds->replaceStart($period->bounds)
                 );
+            } elseif ($carry->startDate == $period->startDate && $period->bounds->isStartIncluded() && !$carry->bounds->isStartIncluded()) {
+                $carry = $carry->boundedBy($carry->bounds->includeStart());
             }
 
             if ($carry->endDate < $period->endDate) {
@@ -1012,6 +1018,8 @@ final class Period implements JsonSerializable
                     $period->endDate,
                     $carry->bounds->replaceEnd($period->bounds)
                 );
+            } elseif ($carry->endDate == $period->endDate && $period->bounds->isEndIncluded() && !$carry->bounds->isEndIncluded()) {
+                $carry = $carry->boundedBy($carry->bounds->includeEnd());
             }
 
             return $carry;

@@ -540,6 +540,25 @@ final class PeriodRelationTest extends PeriodTestCase
         $orig->intersect($alt);
     }
 
+    public function testIntersectExcludesASharedEndpointExcludedByEitherPeriod(): void
+    {
+        $includeAll = Period::fromDate('2014-03-01', '2014-06-01', Bounds::IncludeAll);
+        $excludeAll = Period::fromDate('2014-03-01', '2014-06-01', Bounds::ExcludeAll);
+
+        self::assertSame(Bounds::ExcludeAll, $includeAll->intersect($excludeAll)->bounds);
+        self::assertSame(Bounds::ExcludeAll, $excludeAll->intersect($includeAll)->bounds);
+    }
+
+    public function testMergeIncludesASharedEndpointIncludedByEitherPeriod(): void
+    {
+        $includeAll = Period::fromDate('2014-03-01', '2014-06-01', Bounds::IncludeAll);
+        $excludeAll = Period::fromDate('2014-03-01', '2014-06-01', Bounds::ExcludeAll);
+
+        self::assertSame(Bounds::IncludeAll, $includeAll->merge($excludeAll)->bounds);
+        self::assertSame(Bounds::IncludeAll, $excludeAll->merge($includeAll)->bounds);
+        self::assertSame(Bounds::IncludeAll, $excludeAll->union($includeAll)->get(0)->bounds);
+    }
+
     #[DataProvider('intersectBoundaryResultProvider')]
     public function testIntersectBoundaryTypeResult(Bounds $boundary1, Bounds $boundary2, Bounds $expected): void
     {
