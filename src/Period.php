@@ -573,7 +573,8 @@ final class Period implements JsonSerializable
     {
         return match (true) {
             $this->startDate < $timeSlot->startDate && $this->endDate > $timeSlot->endDate => true,
-            $this->startDate == $timeSlot->startDate && $this->endDate == $timeSlot->endDate => $this->bounds === $timeSlot->bounds || Bounds::IncludeAll === $this->bounds,
+            $this->startDate == $timeSlot->startDate && $this->endDate == $timeSlot->endDate => ($this->bounds->equalsStart($timeSlot->bounds) || $this->bounds->isStartIncluded())
+                    && ($this->bounds->equalsEnd($timeSlot->bounds) || $this->bounds->isEndIncluded()),
             $this->startDate == $timeSlot->startDate => ($this->bounds->equalsStart($timeSlot->bounds) || $this->bounds->isStartIncluded())
                     && $this->containsDatePoint($this->startDate->add($timeSlot->dateInterval()), $this->bounds),
             $this->endDate == $timeSlot->endDate => ($this->bounds->equalsEnd($timeSlot->bounds) || $this->bounds->isEndIncluded())
