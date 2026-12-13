@@ -688,6 +688,16 @@ final class PeriodRelationTest extends PeriodTestCase
         self::assertTrue($interval0->gap($interval1)->bounds === $expected);
     }
 
+    #[DataProvider('gapBoundaryResultProvider')]
+    public function testGapIsCommutative(Bounds $boundary1, Bounds $boundary2, Bounds $expected): void
+    {
+        $interval0 = Period::fromDate(new DateTime('2014-03-01'), new DateTime('2014-06-01'), $boundary1);
+        $interval1 = Period::fromDate(new DateTime('2014-07-01'), new DateTime('2014-09-01'), $boundary2);
+
+        self::assertTrue($interval1->gap($interval0)->bounds === $expected);
+        self::assertTrue($interval0->gap($interval1)->equals($interval1->gap($interval0)));
+    }
+
     /**
      * @return array<string, array{boundary1:Bounds, boundary2:Bounds, expected:Bounds}>
      */

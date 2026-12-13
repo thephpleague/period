@@ -914,7 +914,10 @@ final class Period implements JsonSerializable
             return new self($this->endDate, $period->startDate, $bounds);
         }
 
-        return new self($period->endDate, $this->startDate, $this->bounds);
+        $bounds = $period->bounds->isEndIncluded() ? $period->bounds->excludeStart() : $period->bounds->includeStart();
+        $bounds = $this->bounds->isStartIncluded() ? $bounds->excludeEnd() : $bounds->includeEnd();
+
+        return new self($period->endDate, $this->startDate, $bounds);
     }
 
     /**
