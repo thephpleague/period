@@ -271,7 +271,7 @@ final class DatePoint
                 ->setTime(0, 0)
                 ->setDate(
                     (int) $this->date->format('Y'),
-                    (intdiv((int) $this->date->format('n'), 3) * 3) + 1,
+                    (intdiv((int) $this->date->format('n') - 1, 3) * 3) + 1,
                     1
                 ),
             new DateInterval('P3M'),
@@ -292,7 +292,7 @@ final class DatePoint
                 ->setTime(0, 0)
                 ->setDate(
                     (int) $this->date->format('Y'),
-                    (intdiv((int) $this->date->format('n'), 6) * 6) + 1,
+                    (intdiv((int) $this->date->format('n') - 1, 6) * 6) + 1,
                     1
                 ),
             new DateInterval('P6M'),

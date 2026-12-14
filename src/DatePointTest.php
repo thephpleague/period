@@ -81,6 +81,27 @@ final class DatePointTest extends TestCase
         self::assertSame('[2021-07-08 13:23:58, 2021-07-08 13:23:59)', $secondPeriod->toIso80000('Y-m-d H:i:s'));
     }
 
+    #[DataProvider('calendarPeriodProvider')]
+    public function testQuarterAndSemester(string $date, string $quarter, string $semester): void
+    {
+        $datePoint = DatePoint::fromDateString($date, 'Europe/Paris');
+
+        self::assertSame($quarter, $datePoint->quarter()->toIso80000('Y-m-d'));
+        self::assertSame($semester, $datePoint->semester()->toIso80000('Y-m-d'));
+    }
+
+    /** @return array<array{string, string, string}> */
+    public static function calendarPeriodProvider(): array
+    {
+        return [
+            ['2026-02-15', '[2026-01-01, 2026-04-01)', '[2026-01-01, 2026-07-01)'],
+            ['2026-03-15', '[2026-01-01, 2026-04-01)', '[2026-01-01, 2026-07-01)'],
+            ['2026-06-15', '[2026-04-01, 2026-07-01)', '[2026-01-01, 2026-07-01)'],
+            ['2026-09-15', '[2026-07-01, 2026-10-01)', '[2026-07-01, 2027-01-01)'],
+            ['2026-12-15', '[2026-10-01, 2027-01-01)', '[2026-07-01, 2027-01-01)'],
+        ];
+    }
+
     #[DataProvider('isAfterProvider')]
     public function testIsAfter(Period $interval, DateTimeInterface $input, bool $expected): void
     {
