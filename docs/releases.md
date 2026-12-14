@@ -13,7 +13,7 @@ These are the release notes from `Period`. We've tried to cover all changes, inc
 
 {% for release in site.github.releases %}
 
-## {{ release.name }}
+## [{{ release.name }}]({{ release.html_url }})
 
 **Date released: {{ release.published_at | date: "%Y-%m-%d" }}**
 
