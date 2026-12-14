@@ -383,6 +383,21 @@ final class PeriodRelationTest extends PeriodTestCase
                 Period::after(new DateTimeImmutable('2012-01-08'), DateInterval::createFromDateString('1 DAY'), Bounds::ExcludeAll),
                 true,
             ],
+            'contains period same duration + boundary type OLCR vs CLCR' => [
+                Period::after(new DateTimeImmutable('2012-01-08'), DateInterval::createFromDateString('1 DAY'), Bounds::IncludeStartExcludeEnd),
+                Period::after(new DateTimeImmutable('2012-01-08'), DateInterval::createFromDateString('1 DAY'), Bounds::ExcludeAll),
+                true,
+            ],
+            'contains period same duration + boundary type CLOR vs CLCR' => [
+                Period::after(new DateTimeImmutable('2012-01-08'), DateInterval::createFromDateString('1 DAY'), Bounds::ExcludeStartIncludeEnd),
+                Period::after(new DateTimeImmutable('2012-01-08'), DateInterval::createFromDateString('1 DAY'), Bounds::ExcludeAll),
+                true,
+            ],
+            'contains period same duration + boundary type CLCR vs OLCR' => [
+                Period::after(new DateTimeImmutable('2012-01-08'), DateInterval::createFromDateString('1 DAY'), Bounds::ExcludeAll),
+                Period::after(new DateTimeImmutable('2012-01-08'), DateInterval::createFromDateString('1 DAY'), Bounds::IncludeStartExcludeEnd),
+                false,
+            ],
         ];
     }
 
