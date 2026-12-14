@@ -10,7 +10,7 @@ All notable changes to `Period` will be documented in this file
 
 ### Fixed
 
-- None
+- `Period::intersect` excludes an endpoint shared by both periods when either of them excludes it, and `Period::merge` (used by `Period::union`) includes it when either of them includes it.
 
 ### Deprecated
 
