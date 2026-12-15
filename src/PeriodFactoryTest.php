@@ -547,6 +547,20 @@ final class PeriodFactoryTest extends PeriodTestCase
                 'outputFormat' => 'Y-n-d',
                 'expected' => '2021-3-25/2021-3-26',
             ],
+            'week duration after start' => [
+                'inputFormat' => '!Y-m-d',
+                'notation' => '2024-02-26/P2W',
+                'bounds' => Bounds::IncludeAll,
+                'outputFormat' => 'Y-m-d',
+                'expected' => '2024-02-26/2024-03-11',
+            ],
+            'week duration before end' => [
+                'inputFormat' => '!Y-m-d',
+                'notation' => 'P2W/2024-03-11',
+                'bounds' => Bounds::ExcludeAll,
+                'outputFormat' => 'Y-m-d',
+                'expected' => '2024-02-26/2024-03-11',
+            ],
         ];
     }
 
@@ -572,6 +586,7 @@ final class PeriodFactoryTest extends PeriodTestCase
             'invalid extended format delimiters are different' => ['2021-01-02/01:03', 'Ymd', Bounds::IncludeAll],
             'invalid extended format start date is shorter than end date' => ['01/2021-01-02', 'Ymd', Bounds::IncludeAll],
             'invalid date with wrong period' => ['PMD/2021-01-02', 'Ymd', Bounds::IncludeAll],
+            'fraction after the week designator' => ['2024-02-26/P1W.5', '!Y-m-d', Bounds::IncludeAll],
         ];
     }
 }
