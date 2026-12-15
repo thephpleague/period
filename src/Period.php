@@ -71,7 +71,7 @@ final class Period implements JsonSerializable
         $end = trim($found['end']);
 
         $findDuration = static function (string $duration): Duration|null {
-            if (1 !== preg_match('/^P([YMDTHS\d.]+)$/', $duration)) {
+            if (1 !== preg_match('/^P(?:[YMDTHS\d.]+|\d+W)$/', $duration)) {
                 return null;
             }
 
