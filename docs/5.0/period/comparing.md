@@ -99,7 +99,7 @@ $alt->isBefore($period); //return false;
 //test againts a datepoint
 $period->isBefore('1983-06-02'); //returns true
 $period->isBefore('1982-06-02'); //returns false
-$period->isBefore($period->getEndDate()); //returns true
+$period->isBefore($period->endDate); //returns true
 ~~~
 
 ### Period::isDuring
@@ -244,9 +244,9 @@ theirs respective bounds are inclusive.
 use League\Period\Bounds;
 use League\Period\Period;
 
-$period = Period::fromDate('2022-02-01', '2022-03-01', Bounds::IncludeStartExcludeEnd),
-$alt = Period::fromDate('2022-01-01', '2022-02-01', Bounds::ExcludeStartIncludeEnd),
-$period->meetsOnEnd($period); //return true
+$period = Period::fromDate('2022-02-01', '2022-03-01', Bounds::IncludeStartExcludeEnd);
+$alt = Period::fromDate('2022-01-01', '2022-02-01', Bounds::ExcludeStartIncludeEnd);
+$period->meetsOnEnd($alt); //return true
 //in this case
 // $period->startDate == $alt->endDate;
 // $period->bounds->isStartIncluded() returns true
@@ -269,9 +269,9 @@ are incluse when they meet. This method returns `true` if both period returns tr
 use League\Period\Bounds;
 use League\Period\Period;
 
-$period = Period::fromDate('2022-02-01', '2022-03-01', Bounds::IncludeStartExcludeEnd),
-$alt = Period::fromDate('2022-01-01', '2022-02-01', Bounds::ExcludeStartIncludeEnd),
-$period->meets($period); //return true
+$period = Period::fromDate('2022-02-01', '2022-03-01', Bounds::IncludeStartExcludeEnd);
+$alt = Period::fromDate('2022-01-01', '2022-02-01', Bounds::ExcludeStartIncludeEnd);
+$period->meets($alt); //return true
 ~~~
 
 
@@ -286,8 +286,8 @@ A `Period` overlaps another if they share some common part of their respective c
 #### Examples
 
 ~~~php
-$orig  = Period::fromMonth('2014-03-15');
-$alt   = Period::fromMonth('2014-04-15');
+$orig  = Period::fromMonth(2014, 3);
+$alt   = Period::fromMonth(2014, 4);
 $other = Period::after('2014-03-15', '3 WEEKS');
 
 $orig->overlaps($alt);   //return false
@@ -347,7 +347,7 @@ Tells whether two `Period` objects shares the same datepoints and the same bound
 $orig  = Period::fromMonth(2014, 3);
 $alt   = Period::fromMonth(2014, 4);
 $other = Period::after('2014-03-01', '1 MONTH');
-$otherInclusif = Period::after('2014-03-01', '1 MONTH', Period::INCLUDE_ALL);
+$otherInclusif = Period::after('2014-03-01', '1 MONTH', Bounds::IncludeAll);
 
 $orig->equals($alt);   //return false
 $orig->equals($other); //return true
@@ -445,8 +445,8 @@ $orig = Period::after('2013-01-01', '1 MONTH');
 $alt  = Period::after('2013-01-15', '7 DAYS');
 $sequence = $orig->diff($alt);
 // $diff is an Sequence object containing 2 Period objects
-$sequence[0]->equals(new Period('2013-01-01', '2013-01-15')); // returns true
-$sequence[1]->equals(new Period('2013-01-23', '2013-02-01'));  // returns true
+$sequence[0]->equals(Period::fromDate('2013-01-01', '2013-01-15')); // returns true
+$sequence[1]->equals(Period::fromDate('2013-01-22', '2013-02-01'));  // returns true
 $sequence[0]->isBefore($sequence[1]); //return true;
 //this is always true when two Period objects are present
 ~~~
@@ -473,14 +473,14 @@ $periodC = Period::before('2019-01-03', '1 MONTH');
 
 $sequenceAB = $periodA->subtract($periodB);
 count($sequenceAB); //returns 1
-$sequenceAB[0]->equals
-	new Period($periodA->startDate, $periodB->startDate)
+$sequenceAB[0]->equals(
+	Period::fromDate($periodA->startDate, $periodB->startDate)
 );
 
 $sequenceBA = $periodB->subtract($periodA);
 count($sequenceBA); //returns 1
 $sequenceBA[0]->equals(
-	new Period($periodA->getEndDate(), $periodB->getEndDate())
+	Period::fromDate($periodA->endDate, $periodB->endDate)
 );
 
 $sequenceAC = $periodA->subtract($periodC);

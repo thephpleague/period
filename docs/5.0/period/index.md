@@ -63,7 +63,7 @@ public static Period::fromTimestamp(
 
 ~~~php
 $day = Period::fromTimestamp(10125487, 10158962, Bounds::ExcludeAll);
-$day->toIso80000('Y-m-d H:i:s'); //return (1970-04-28 04:0:07, 1970-04-28 13:0:02)
+$day->toIso80000('Y-m-d H:i:s'); //return (1970-04-28 04:38:07, 1970-04-28 13:56:02)
 ~~~
 
 ### Using a datepoint and a duration
