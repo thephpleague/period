@@ -59,9 +59,9 @@ Returns a new `Period` object with `$datepoint` as the new **starting datepoint*
 ~~~php
 $interval = Period::fromMonth(2014, 3);
 $newInterval = $interval->startingOn('2014-02-01');
-$interval->startDate();    //returns DateTimeImmutable('2014-03-01');
-$newInterval->startDate(); //returns DateTimeImmutable('2014-02-01');
-// $interval->endDate() === $newInterval->endDate();
+$interval->startDate;    //returns DateTimeImmutable('2014-03-01');
+$newInterval->startDate; //returns DateTimeImmutable('2014-02-01');
+// $interval->endDate === $newInterval->endDate;
 ~~~
 
 ### Period::endingOn
@@ -77,9 +77,9 @@ Returns a new `Period` object with `$datepoint` as the new **ending datepoint**.
 ~~~php
 $interval = Period::fromMonth(2014, 3);
 $newInterval = $interval->EndingOn('2014-03-16');
-$interval->endDate();    //returns DateTimeImmutable('2014-04-01');
-$newInterval->endDate(); //returns DateTimeImmutable('2014-03-16');
-// $interval->startDate() === $newInterval->startDate();
+$interval->endDate;    //returns DateTimeImmutable('2014-04-01');
+$newInterval->endDate; //returns DateTimeImmutable('2014-03-16');
+// $interval->startDate === $newInterval->startDate;
 ~~~
 
 ## Using durations
@@ -97,9 +97,9 @@ Returns a new `Period` object by updating its duration. Only the ending datepoin
 ~~~php
 $interval = Period::fromMonth(2014, 3);
 $newInterval = $interval->withDurationAfterStart('2 WEEKS');
-$interval->endDate();    //returns DateTimeImmutable('2014-04-01');
-$newInterval->endDate(); //returns DateTimeImmutable('2014-03-16');
-// $interval->startDate() === $newInterval->startDate();
+$interval->endDate;    //returns DateTimeImmutable('2014-04-01');
+$newInterval->endDate; //returns DateTimeImmutable('2014-03-15');
+// $interval->startDate === $newInterval->startDate;
 ~~~
 
 ### Period::withDurationBeforeEnd
@@ -115,9 +115,9 @@ Returns a new `Period` object by updating its duration. Only the starting datepo
 ~~~php
 $interval = Period::fromMonth(2014, 3);
 $newInterval = $interval->withDurationBeforeEnd('2 DAYS');
-$interval->startDate();    //returns DateTimeImmutable('2014-03-01');
-$newInterval->startDate(); //returns DateTimeImmutable('2014-03-30');
-// $interval->endDate() === $newInterval->endDate();
+$interval->startDate;    //returns DateTimeImmutable('2014-03-01');
+$newInterval->startDate; //returns DateTimeImmutable('2014-03-30');
+// $interval->endDate === $newInterval->endDate;
 ~~~
 
 ### Period::move
@@ -133,10 +133,10 @@ Returns a new `Period` object where the endpoints are moved forward or backward 
 ~~~php
 $interval = Period::fromMonth(2014, 3);
 $newInterval = $interval->move('1 MONTH');
-$interval->startDate()     //returns DateTimeImmutable('2014-03-01');
-$interval->endDate();      //returns DateTimeImmutable('2014-04-01');
-$newInterval->startDate(); //returns DateTimeImmutable('2014-04-01');
-$newInterval->endDate();   //returns DateTimeImmutable('2014-05-01');
+$interval->startDate;     //returns DateTimeImmutable('2014-03-01');
+$interval->endDate;      //returns DateTimeImmutable('2014-04-01');
+$newInterval->startDate; //returns DateTimeImmutable('2014-04-01');
+$newInterval->endDate;   //returns DateTimeImmutable('2014-05-01');
 ~~~
 
 ### Period::moveStartDate
@@ -152,10 +152,10 @@ Returns a new `Period` object where the starting endpoint is moved forward or ba
 ~~~php
 $interval = Period::fromMonth(2014, 3);
 $newInterval = $interval->moveStartDate('-1 MONTH');
-$interval->startDate()     //returns DateTimeImmutable('2014-03-01');
-$interval->endDate();        //returns DateTimeImmutable('2014-04-01');
-$newInterval->startDate(); //returns DateTimeImmutable('2014-02-01');
-$newInterval->endDate();     //returns DateTimeImmutable('2014-04-01');
+$interval->startDate;     //returns DateTimeImmutable('2014-03-01');
+$interval->endDate;        //returns DateTimeImmutable('2014-04-01');
+$newInterval->startDate; //returns DateTimeImmutable('2014-02-01');
+$newInterval->endDate;     //returns DateTimeImmutable('2014-04-01');
 ~~~
 
 ### Period::moveEndDate
@@ -171,10 +171,10 @@ Returns a new `Period` object where the ending endpoint is moved forward or back
 ~~~php
 $interval = Period::fromMonth(2014, 3);
 $newInterval = $interval->moveEndDate('1 MONTH');
-$interval->startDate()     //returns DateTimeImmutable('2014-03-01');
-$interval->endDate();      //returns DateTimeImmutable('2014-04-01');
-$newInterval->startDate(); //returns DateTimeImmutable('2014-03-01');
-$newInterval->endDate();   //returns DateTimeImmutable('2014-05-01');
+$interval->startDate;     //returns DateTimeImmutable('2014-03-01');
+$interval->endDate;      //returns DateTimeImmutable('2014-04-01');
+$newInterval->startDate; //returns DateTimeImmutable('2014-03-01');
+$newInterval->endDate;   //returns DateTimeImmutable('2014-05-01');
 ~~~
 
 ### Period::expand
@@ -193,10 +193,10 @@ Returns a new `Period` object where the given interval is:
 ~~~php
 $interval = Period::fromMonth(2014, 3);
 $newInterval = $interval->expand('1 MONTH');
-$interval->startDate()     //returns DateTimeImmutable('2014-03-01');
-$interval->endDate();      //returns DateTimeImmutable('2014-04-01');
-$newInterval->startDate(); //returns DateTimeImmutable('2014-02-01');
-$newInterval->endDate();   //returns DateTimeImmutable('2014-05-01');
+$interval->startDate;     //returns DateTimeImmutable('2014-03-01');
+$interval->endDate;      //returns DateTimeImmutable('2014-04-01');
+$newInterval->startDate; //returns DateTimeImmutable('2014-02-01');
+$newInterval->endDate;   //returns DateTimeImmutable('2014-05-01');
 ~~~
 
 <p class="message-info">If you need to shrink the time range you can simply use a <code>DateInterval</code> object with negative interval.</p>
@@ -204,10 +204,10 @@ $newInterval->endDate();   //returns DateTimeImmutable('2014-05-01');
 ~~~php
 $interval = Period::fromMonth(2014, 3);
 $newInterval = $interval->expand('-1 DAY');
-$interval->startDate();     //returns DateTimeImmutable('2014-03-01');
-$interval->endDate();      //returns DateTimeImmutable('2014-04-01');
-$newInterval->startDate(); //returns DateTimeImmutable('2014-03-02');
-$newInterval->endDate();   //returns DateTimeImmutable('2014-03-31');
+$interval->startDate;     //returns DateTimeImmutable('2014-03-01');
+$interval->endDate;      //returns DateTimeImmutable('2014-04-01');
+$newInterval->startDate; //returns DateTimeImmutable('2014-03-02');
+$newInterval->endDate;   //returns DateTimeImmutable('2014-03-31');
 ~~~
 
 ## Using another Period object
@@ -227,8 +227,8 @@ $interval = Period::fromSemester(2012, 1);
 $alt = Period::fromIsoWeek(2013, 4);
 $other = Period::after('2012-03-07 08:10:27', 86000*3);
 $merge_interval = $interval->merge($alt, $other);
-// $merge_interval->startDate() equals $period->startDate();
-// $merge_interval->endDate( equals $altPeriod->endDate();
+// $merge_interval->startDate equals $period->startDate;
+// $merge_interval->endDate( equals $altPeriod->endDate;
 ~~~
 
 ## Snapping the Period object
