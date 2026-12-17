@@ -225,10 +225,10 @@ Merges two or more `Period` objects by returning a new `Period` object which eng
 ~~~php
 $interval = Period::fromSemester(2012, 1);
 $alt = Period::fromIsoWeek(2013, 4);
-$other = Period::after('2012-03-07 08:10:27', 86000*3);
+$other = Period::after('2012-03-07 08:10:27', '3 DAYS');
 $merge_interval = $interval->merge($alt, $other);
-// $merge_interval->startDate equals $period->startDate;
-// $merge_interval->endDate( equals $altPeriod->endDate;
+// $merge_interval->startDate equals $interval->startDate;
+// $merge_interval->endDate equals $alt->endDate;
 ~~~
 
 ## Snapping the Period object
