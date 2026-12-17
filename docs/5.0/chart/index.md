@@ -106,7 +106,7 @@ use League\Period\Period;
 $graph = new Chart\GanttChart();
 $graph->stroke(new Chart\Dataset([
     ['first', Period::fromIso80000('Y-m-d H:i:s', '[2018-01-01 08:00:00, 2018-01-01 12:00:00)')],
-    ['last', Period::fromIso80000('Y-m-d H:i:s', '2018-01-01 10:00:00, 2018-01-01 14:00:00)')],
+    ['last', Period::fromIso80000('Y-m-d H:i:s', '[2018-01-01 10:00:00, 2018-01-01 14:00:00)')],
 ]));
 ~~~
 

@@ -34,13 +34,13 @@ All the above calls will end up creating `Period` instances that are equals. The
 ~~~php
 use League\Period\Period;
 
-$period = Period::fromIso80000('!Y-m-d', '[2014-10-03 08:12:37,2014-10-03 08:12:37)');
+$period = Period::fromIso80000('!Y-m-d H:i:s', '[2014-10-03 08:12:37, 2014-10-03 09:12:37)');
 $period->startDate;        //returns a DateTimeImmutable
 $period->endDate;          //returns a DateTimeImmutable
 $period->bounds;           //returns a League\Period\Bounds enum
 $period->dateInterval(); //returns a DateInterval object
 $period->timeDuration(); //returns the duration in seconds
-echo $period->toIso8601(); //displays '2014-10-03T08:12:37Z/2014-10-03T09:12:37Z'
+echo $period->toIso8601(); //displays '2014-10-03T08:12:37.000000Z/2014-10-03T09:12:37.000000Z'
 ~~~
 
 Learn more about how this all works in the [basic usage](/5.0/period/properties/).
@@ -119,7 +119,7 @@ $dataset = new Chart\Dataset([
        Period::fromIso80000('!Y-m-d', '[2018-01-20, 2018-02-01)')
     )],
 ]);
-Chart\GanttChart::create()->stroke($dataset);
+(new Chart\GanttChart())->stroke($dataset);
 ~~~
 
 results:
