@@ -257,7 +257,7 @@ foreach (Period::fromYear(2012)->dateRangeBackwards(new DateInterval('P1M')) as 
 Using the `$endDatePresence` parameter
 
 ~~~php
-$interval = Period::fromYear('2012-06-05');
+$interval = Period::fromYear(2012);
 $dateRange = $interval->dateRangeBackwards(new DateInterval('P1M'), InitialDatePresence::Excluded);
 foreach ($dateRange as $datetime) {
     echo $datetime->format('Y-m-d');

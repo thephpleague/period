@@ -95,9 +95,9 @@ public static Period::around(
 Using `Period::after`, `Period::around`, `Period::before`:
 
 ~~~php
-$date = '2012-04-01 08:30:25';
-$duration = '1 DAY';
-$half_duration = '12 HOURS';
+$date = new DateTimeImmutable('2012-04-01 08:30:25');
+$duration = new DateInterval('P1D');
+$half_duration = new DateInterval('PT12H');
 
 $intervalAfter = Period::after($date, $duration);
 $intervalBefore = Period::before($date->add($duration), $duration);
@@ -194,7 +194,7 @@ The possible bound values are:
 ~~~php
 $day = Period::fromIso80000('!Y-m-d', '[ 2012-01-03  , 2012-02-03 ]');
 echo $day->toIso80000('Y-m-d H:i:s'); // returns [2012-01-03 00:00:00, 2012-02-03 00:00:00]
-$day->bounds() === Bounds::IncludeAll;
+$day->bounds === Bounds::IncludeAll;
 ~~~
 
 #### Using Bourbaki notation
@@ -203,13 +203,13 @@ The `$notation` should follow the `{lowerbound}{startDate},{endDate}{upperbound}
 Each endpoint should be formatted following the `$format` input.
 The possible bound values are:
 
-- `{lowerbound}` can be `[` or `[`;
-- `{upperbound}` can be `]` or `]`;
+- `{lowerbound}` can be `[` or `]`;
+- `{upperbound}` can be `]` or `[`;
 
 ~~~php
 $day = Period::fromBourbaki('!Y-m-d', '[ 2012-01-03  , 2012-02-03 [');
 echo $day->toBourbaki('Y-m-d H:i:s'); // returns [2012-01-03 00:00:00, 2012-02-03 00:00:00[
-$day->bounds() === Bounds::IncludeStartExcludeEnd;
+$day->bounds === Bounds::IncludeStartExcludeEnd;
 ~~~
 
 ### Using a DatePeriod object
@@ -236,12 +236,12 @@ $interval->startDate == $daterange->getStartDate();
 $interval->endDate == $daterange->getEndDate();
 ~~~
 
-<p class="message-warning">If the submitted <code>DatePeriod</code> instance does not have a ending datepoint, It will trigger a <code>TypeError</code> error. This is possible if the <code>DatePeriod</code> instance was created using recurrences only</p>
+<p class="message-warning">If the submitted <code>DatePeriod</code> instance does not have a ending datepoint, It will throw a <code>League\Period\InvalidInterval</code> exception. This is possible if the <code>DatePeriod</code> instance was created using recurrences only</p>
 
 ~~~php
 $dateRange = new DatePeriod('R4/2012-07-01T00:00:00Z/P7D');
 $interval = Period::fromDateRange($dateRange);
-//throws a TypeError error because $dateRange->getEndDate() returns null
+//throws an InvalidInterval exception because $dateRange->getEndDate() returns null
 ~~~
 
 #### On PHP8.1+
@@ -271,12 +271,12 @@ $interval->endDate == $daterange->getEndDate();
 $interval->bounds === Bounds::ExcludeStartIncludeEnd;
 ~~~
 
-<p class="message-warning">If the submitted <code>DatePeriod</code> instance does not have a ending datepoint, It will trigger a <code>TypeError</code> error. This is possible if the <code>DatePeriod</code> instance was created using recurrences only</p>
+<p class="message-warning">If the submitted <code>DatePeriod</code> instance does not have a ending datepoint, It will throw a <code>League\Period\InvalidInterval</code> exception. This is possible if the <code>DatePeriod</code> instance was created using recurrences only</p>
 
 ~~~php
 $dateRange = new DatePeriod('R4/2012-07-01T00:00:00Z/P7D');
 $interval = Period::fromRange($dateRange);
-//throws a TypeError error because $dateRange->getEndDate() returns null
+//throws an InvalidInterval exception because $dateRange->getEndDate() returns null
 ~~~
 
 <p class="message-info">Since version <code>5.2.1</code> this method is made available in PHP8.1 but is restricted by <code>DatePeriod</code> features available.
