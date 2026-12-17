@@ -129,7 +129,7 @@ $sequence->insert(1,
     Period::fromDate('2018-03-01', '2018-04-01')
 );
 count($sequence); // 4
-$sequence->get(1)->toIso80000('Y-m-d'), PHP_EOL; // [2018-02-01, 2018-03-01)
+$sequence->get(1)->toIso80000('Y-m-d'); // [2018-02-01, 2018-03-01)
 ~~~
 
 ### Sequence::set

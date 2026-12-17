@@ -51,7 +51,7 @@ DatePoint::fromDateString('yesterday', 'Africa/Nairobi');
 //is equivalent to
 DatePoint::fromDate(new DateTimeImmutable('yesterday', new DateTimeZone('Africa/Nairobi'))); 
 
-DatePoint::fromDateString('2018')
+DatePoint::fromDateString('2018');
 //is equivalent to
 DatePoint::fromDate(new DateTimeImmutable('2018')); 
 ~~~

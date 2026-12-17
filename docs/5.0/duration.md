@@ -98,16 +98,16 @@ Duration::fromTimeString('12:30:34.8');               // is equivalent to new Du
 
 ## Accessing the underlying DateInterval instance
 
-To access the decorated `DateInterval` instance use the `Duration::toInterval` method.
+To access the decorated `DateInterval` instance use the `Duration::dateInterval` property.
 
 ~~~php
-public readonly DateInterval Duration::interval
+public readonly DateInterval Duration::dateInterval
 ~~~
 
 #### Examples
 
 ~~~php
-$dateInterval = Duration::fromChronoString('12:30')->interval; //returns a DateInterval object
+$dateInterval = Duration::fromChronoString('12:30')->dateInterval; //returns a DateInterval object
 ~~~
 
 ## Duration mutation method
@@ -121,7 +121,7 @@ public Duration::adjustedTo(DateTimeInterface $date): self
 Returns a new instance with recalculate duration according to the given datepoint.
 
 ~~~php
-$duration = Duration::create('29 days');                              // is equivalent to new Duration(DateInterval::createFromDateString('29 days'))
+$duration = Duration::fromDateString('29 days');                      // is equivalent to new Duration(DateInterval::createFromDateString('29 days'))
 $duration->adjustedTo(new DateTime('2019-02-01'));                    // is equivalent to new DateInterval('P1M1D') using a non leap year
 $duration->adjustedTo(DatePoint::fromDateString('2020-02-01')->date); // is equivalent to new DateInterval('P1M') using a leap year
 // in both cases the interval `days` property stays at 29 days

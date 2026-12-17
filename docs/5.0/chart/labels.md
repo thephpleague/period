@@ -221,9 +221,9 @@ use League\Period\Period;
 use League\Period\Sequence;
 
 $sameLabel = new class implements Chart\LabelGenerator {
-    public function generate(int $nbLabels): array
+    public function generate(int $nbLabels): Iterator
     {
-        return array_fill(0, $nbLabels, $this->format('foobar'));
+        return new ArrayIterator(array_fill(0, $nbLabels, $this->format('foobar')));
     }
         
     public function format($str): string
