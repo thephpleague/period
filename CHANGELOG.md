@@ -12,6 +12,7 @@ All notable changes to `Period` will be documented in this file
 
 - `Period::fromIso8601` now accepts week durations such as `P2W` on either side of the interval.
 - `Period::intersect` excludes an endpoint shared by both periods when either of them excludes it, and `Period::merge` (used by `Period::union`) includes it when either of them includes it.
+- `Period::diff`, `Period::subtract` and `Sequence::subtract` keep an endpoint shared by both periods when only one of them includes it.
 
 ### Deprecated
 
