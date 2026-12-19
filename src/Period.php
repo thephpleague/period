@@ -868,27 +868,22 @@ final class Period implements JsonSerializable
 
         $intersect = $this->intersect($period);
         $merge = $this->merge($period);
+        $periods = [];
 
-        return match (true) {
-            $merge->startDate == $intersect->startDate => new Sequence(
-                $merge->startingOn($intersect->endDate)->boundedBy(
-                    $intersect->bounds->isEndIncluded() ? $merge->bounds->excludeStart() : $merge->bounds->includeStart()
-                )
-            ),
-            $merge->endDate == $intersect->endDate =>  new Sequence(
-                $merge->endingOn($intersect->startDate)->boundedBy(
-                    $intersect->bounds->isStartIncluded() ? $merge->bounds->excludeEnd() : $merge->bounds->includeEnd()
-                )
-            ),
-            default => new Sequence(
-                $merge->endingOn($intersect->startDate)->boundedBy(
-                    $intersect->bounds->isStartIncluded() ? $merge->bounds->excludeEnd() : $merge->bounds->includeEnd()
-                ),
-                $merge->startingOn($intersect->endDate)->boundedBy(
-                    $intersect->bounds->isEndIncluded() ? $merge->bounds->excludeStart() : $merge->bounds->includeStart()
-                ),
-            ),
-        };
+        // an endpoint shared by both periods is part of the difference when only one of them includes it
+        if ($merge->startDate < $intersect->startDate || ($merge->bounds->isStartIncluded() && !$intersect->bounds->isStartIncluded())) {
+            $periods[] = $merge->endingOn($intersect->startDate)->boundedBy(
+                $intersect->bounds->isStartIncluded() ? $merge->bounds->excludeEnd() : $merge->bounds->includeEnd()
+            );
+        }
+
+        if ($merge->endDate > $intersect->endDate || ($merge->bounds->isEndIncluded() && !$intersect->bounds->isEndIncluded())) {
+            $periods[] = $merge->startingOn($intersect->endDate)->boundedBy(
+                $intersect->bounds->isEndIncluded() ? $merge->bounds->excludeStart() : $merge->bounds->includeStart()
+            );
+        }
+
+        return new Sequence(...$periods);
     }
 
     /**
