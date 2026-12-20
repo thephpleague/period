@@ -887,6 +887,39 @@ final class PeriodRelationTest extends PeriodTestCase
         self::assertEquals($alt->diff($period), $period->diff($alt));
     }
 
+    public function testDiffKeepsASharedEndpointIncludedByOnlyOnePeriod(): void
+    {
+        $period = Period::fromDate('2013-01-01', '2013-06-01', Bounds::IncludeAll);
+        $alt = Period::fromDate('2013-01-01', '2013-03-01', Bounds::ExcludeAll);
+
+        self::assertEquals(new Sequence(
+            Period::fromDate('2013-01-01', '2013-01-01', Bounds::IncludeAll),
+            Period::fromDate('2013-03-01', '2013-06-01', Bounds::IncludeAll),
+        ), $period->diff($alt));
+        self::assertEquals($period->diff($alt), $alt->diff($period));
+    }
+
+    public function testDiffKeepsBothSharedEndpointsIncludedByOnlyOnePeriod(): void
+    {
+        $period = Period::fromDate('2013-01-01', '2013-06-01', Bounds::IncludeAll);
+        $alt = Period::fromDate('2013-01-01', '2013-06-01', Bounds::ExcludeAll);
+
+        self::assertEquals(new Sequence(
+            Period::fromDate('2013-01-01', '2013-01-01', Bounds::IncludeAll),
+            Period::fromDate('2013-06-01', '2013-06-01', Bounds::IncludeAll),
+        ), $period->diff($alt));
+    }
+
+    public function testSubtractKeepsAStartingEndpointExcludedByTheSubtractedPeriod(): void
+    {
+        $period = Period::fromDate('2013-01-01', '2013-06-01', Bounds::IncludeAll);
+
+        self::assertEquals(
+            new Sequence(Period::fromDate('2013-01-01', '2013-01-01', Bounds::IncludeAll)),
+            $period->subtract(Period::fromDate('2013-01-01', '2013-07-01', Bounds::ExcludeAll))
+        );
+    }
+
     public function testDiffWithOverlapsPeriod(): void
     {
         $period = Period::fromDate(new DateTimeImmutable('2013-01-01 10:00:00'), new DateTimeImmutable('2013-01-01 13:00:00'));
