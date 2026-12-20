@@ -104,7 +104,11 @@ final class Sequence implements ArrayAccess, Countable, IteratorAggregate, JsonS
      */
     private function sortByStartDate(Period $period1, Period $period2): int
     {
-        return $period1->startDate <=> $period2->startDate;
+        // on the same date, a period that includes it starts before a period that excludes it
+        return match ($period1->startDate == $period2->startDate) {
+            true => $period2->bounds->isStartIncluded() <=> $period1->bounds->isStartIncluded(),
+            false => $period1->startDate <=> $period2->startDate,
+        };
     }
 
     /**

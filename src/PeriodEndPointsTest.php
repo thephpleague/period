@@ -385,4 +385,14 @@ final class PeriodEndPointsTest extends PeriodTestCase
         self::assertSame($period->bounds, $snapToSeconds->bounds);
         self::assertEquals($snapToSeconds, $period->snapToIsoYear()->snapToIsoYear());
     }
+
+    public function testSnapToIsoYearAtMidnight(): void
+    {
+        $period = Period::fromDate('2019-01-15', '2019-07-01');
+        $snapped = $period->snapToIsoYear();
+
+        self::assertSame('2018-12-31', $snapped->startDate->format('Y-m-d'));
+        self::assertSame('2019-12-30', $snapped->endDate->format('Y-m-d'));
+        self::assertSame($snapped, $snapped->snapToIsoYear());
+    }
 }

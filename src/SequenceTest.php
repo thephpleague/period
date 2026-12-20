@@ -414,6 +414,31 @@ final class SequenceTest extends PeriodTestCase
         self::assertTrue($gaps->isEmpty());
     }
 
+    public function testGapsWithPeriodsStartingOnTheSameDateWithDifferentBounds(): void
+    {
+        $sequence = new Sequence(
+            Period::fromDate('2018-01-05', '2018-01-07', Bounds::ExcludeAll),
+            Period::fromDate('2018-01-04', '2018-01-07', Bounds::ExcludeStartIncludeEnd),
+            Period::fromDate('2018-01-04', '2018-01-05', Bounds::IncludeStartExcludeEnd),
+        );
+
+        self::assertTrue($sequence->gaps()->isEmpty());
+    }
+
+    public function testIntersectionsWithPeriodsStartingOnTheSameDateWithDifferentBounds(): void
+    {
+        $sequence = new Sequence(
+            Period::fromDate('2018-01-03', '2018-01-07', Bounds::ExcludeStartIncludeEnd),
+            Period::fromDate('2018-01-03', '2018-01-08', Bounds::IncludeAll),
+            Period::fromDate('2018-01-02', '2018-01-06', Bounds::IncludeAll),
+        );
+
+        self::assertEquals(
+            new Sequence(Period::fromDate('2018-01-03', '2018-01-07', Bounds::IncludeAll)),
+            $sequence->intersections()->unions()
+        );
+    }
+
     public function testUnionReturnsSameInstance(): void
     {
         $sequence = new Sequence(DatePoint::fromDateString('2018-11-29')->day());

@@ -714,6 +714,17 @@ final class PeriodRelationTest extends PeriodTestCase
         self::assertEquals(0, $orig->gap($alt)->timeDuration());
     }
 
+    public function testGapWithAnInstantAtTheExcludedStartOfTheOtherInterval(): void
+    {
+        $instant = Period::fromDate('2012-02-01', '2012-02-01', Bounds::IncludeAll);
+        $alt = Period::fromDate('2012-02-01', '2012-02-02', Bounds::ExcludeAll);
+
+        $gap = $instant->gap($alt);
+
+        self::assertEquals(Period::fromDate('2012-02-01', '2012-02-01', Bounds::ExcludeStartIncludeEnd), $gap);
+        self::assertTrue($gap->equals($alt->gap($instant)));
+    }
+
     #[DataProvider('gapBoundaryResultProvider')]
     public function testGapBoundaryTypeResult(Bounds $boundary1, Bounds $boundary2, Bounds $expected): void
     {
