@@ -13,6 +13,7 @@ All notable changes to `Period` will be documented in this file
 - `Period::snapToIsoYear` rounds a midnight end date up unless it already falls on an ISO year boundary.
 - `Period::fromIso8601` now accepts week durations such as `P2W` on either side of the interval.
 - `Period::intersect` excludes an endpoint shared by both periods when either of them excludes it, and `Period::merge` (used by `Period::union`) includes it when either of them includes it.
+- `Period::gap` no longer throws for an instant and an interval that starts on the same date and excludes it.
 - `Sequence::gaps` and `Sequence::intersections` sort periods starting on the same date with the one that includes it first, so they no longer report a covered instant as a gap or miss an instant shared by two periods.
 
 ### Deprecated

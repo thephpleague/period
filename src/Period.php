@@ -908,7 +908,7 @@ final class Period implements JsonSerializable
             throw UnprocessableInterval::dueToMissingGaps();
         }
 
-        if ($period->startDate > $this->startDate) {
+        if ($period->startDate >= $this->endDate) {
             $bounds = $this->bounds->isEndIncluded() ? $this->bounds->excludeStart() : $this->bounds->includeStart();
             $bounds = $period->bounds->isStartIncluded() ? $bounds->excludeEnd() : $bounds->includeEnd();
 
