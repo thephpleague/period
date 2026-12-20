@@ -1370,10 +1370,8 @@ final class Period implements JsonSerializable
             $startDate = $this->startDate;
         }
 
-        $endDate = DatePoint::fromDate($this->endDate)->isoYear()->endDate;
-        if ($this->endDate->setISODate((int) $this->endDate->format('Y') + 1, 1) == $endDate) {
-            $endDate = $this->endDate;
-        }
+        $endYear = DatePoint::fromDate($this->endDate)->isoYear();
+        $endDate = $this->endDate == $endYear->startDate ? $this->endDate : $endYear->endDate;
 
         return $this->newInstance(new self($startDate, $endDate, $this->bounds));
     }
