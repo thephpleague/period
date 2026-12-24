@@ -10,6 +10,7 @@ All notable changes to `Period` will be documented in this file
 
 ### Fixed
 
+- `Period::contains` and `Period::isDuring` compare the start dates of two periods ending on the same date, instead of a start date computed from the duration.
 - `Period::snapToIsoYear` rounds a midnight end date up unless it already falls on an ISO year boundary.
 - `Period::fromIso8601` now accepts week durations such as `P2W` on either side of the interval.
 - `Period::intersect` excludes an endpoint shared by both periods when either of them excludes it, and `Period::merge` (used by `Period::union`) includes it when either of them includes it.
