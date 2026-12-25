@@ -90,7 +90,8 @@ final class Sequence implements ArrayAccess, Countable, IteratorAggregate, JsonS
             if (!$interval->overlaps($period)) {
                 $gap = $interval->gap($period);
                 // the gap between two contiguous periods contains no instant
-                if ($gap->startDate != $gap->endDate || Bounds::IncludeAll === $gap->bounds) {
+                $isEmpty = $gap->startDate == $gap->endDate && Bounds::IncludeAll !== $gap->bounds;
+                if (!$isEmpty) {
                     $sequence->push($gap);
                 }
             }
