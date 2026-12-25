@@ -16,6 +16,7 @@ All notable changes to `Period` will be documented in this file
 - `Period::diff`, `Period::subtract` and `Sequence::subtract` keep an endpoint shared by both periods when only one of them includes it.
 - `Period::gap` no longer throws for an instant and an interval that starts on the same date and excludes it.
 - `Sequence::gaps` and `Sequence::intersections` sort periods starting on the same date with the one that includes it first, so they no longer report a covered instant as a gap or miss an instant shared by two periods.
+- `Sequence::gaps` no longer returns an empty period between two contiguous periods.
 
 ### Deprecated
 
