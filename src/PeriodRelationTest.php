@@ -398,6 +398,21 @@ final class PeriodRelationTest extends PeriodTestCase
                 Period::after(new DateTimeImmutable('2012-01-08'), DateInterval::createFromDateString('1 DAY'), Bounds::IncludeStartExcludeEnd),
                 false,
             ],
+            'contains period sharing its end date and starting a day later' => [
+                Period::fromDate('2024-01-03', '2024-03-01'),
+                Period::fromDate('2024-01-04', '2024-03-01'),
+                true,
+            ],
+            'contains period sharing its end date and starting a day earlier' => [
+                Period::fromDate('2024-01-04', '2024-03-01'),
+                Period::fromDate('2024-01-03', '2024-03-01'),
+                false,
+            ],
+            'contains period sharing its end date and starting some hours later' => [
+                Period::fromDate('2024-02-19 13:00:00', '2024-09-04'),
+                Period::fromDate('2024-02-20', '2024-09-04'),
+                true,
+            ],
         ];
     }
 
