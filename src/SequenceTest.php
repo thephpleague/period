@@ -414,6 +414,44 @@ final class SequenceTest extends PeriodTestCase
         self::assertTrue($gaps->isEmpty());
     }
 
+    /**
+     * gaps test 3.
+     *
+     * No gap expected between the first two periods
+     *
+     *        [----)
+     *             [----)
+     *                       [----)
+     *
+     *                  =
+     *
+     *                  [----)
+     */
+    public function testGapsWithContiguousPeriods(): void
+    {
+        $sequence = new Sequence(
+            Period::fromMonth(2018, 1),
+            Period::fromMonth(2018, 2),
+            Period::fromMonth(2018, 4),
+        );
+
+        $gaps = $sequence->gaps();
+        self::assertCount(1, $gaps);
+        self::assertSame('[2018-03-01, 2018-04-01)', $gaps->get(0)->toIso80000('Y-m-d'));
+    }
+
+    public function testGapsWithPeriodsExcludingTheirSharedEndpoint(): void
+    {
+        $sequence = new Sequence(
+            Period::fromMonth(2018, 1, Bounds::ExcludeAll),
+            Period::fromMonth(2018, 2, Bounds::ExcludeAll),
+        );
+
+        $gaps = $sequence->gaps();
+        self::assertCount(1, $gaps);
+        self::assertSame('[2018-02-01, 2018-02-01]', $gaps->get(0)->toIso80000('Y-m-d'));
+    }
+
     public function testGapsWithPeriodsStartingOnTheSameDateWithDifferentBounds(): void
     {
         $sequence = new Sequence(
