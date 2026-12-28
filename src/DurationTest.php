@@ -163,6 +163,20 @@ final class DurationTest extends TestCase
         ];
     }
 
+    public function testMicrosecondsAreNotTruncatedByFloatConversion(): void
+    {
+        $start = new DateTimeImmutable('2026-01-01 00:00:00 UTC');
+        foreach ([
+            Duration::fromSeconds(0, 249),
+            Duration::fromIsoString('PT0.000249S'),
+            Duration::fromIsoString('P0000-00-00T00:00:00.000249'),
+            Duration::fromIsoString('PT0S249F'),
+            Duration::fromNative(\Time\Duration::fromSeconds(0, 249_000)),
+        ] as $duration) {
+            self::assertSame('000249', $start->add($duration->dateInterval)->format('u'));
+        }
+    }
+
     public function testItFailsToCreateADurationWithANegativeFraction(): void
     {
         $this->expectException(InvalidArgumentException::class);

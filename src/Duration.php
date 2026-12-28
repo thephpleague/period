@@ -22,10 +22,13 @@ use Time\Duration as TimeDuration;
 
 use function abs;
 use function date_interval_create_from_date_string;
+use function intdiv;
 use function preg_match;
 use function str_pad;
 use function strlen;
 use function substr;
+
+use const PHP_FLOAT_EPSILON;
 
 /**
  * League Period Duration.
@@ -73,14 +76,14 @@ final class Duration
     {
         if (1 === preg_match(self::REGEXP_FLOATING_SECONDS_INTERVAL, $duration, $matches)) {
             $interval = new DateInterval($matches['interval'].'S');
-            $interval->f = (int) str_pad($matches['fraction'], 6, '0') / 1_000_000;
+            $interval->f = self::fractionInSeconds((int) str_pad($matches['fraction'], 6, '0'));
 
             return new self($interval);
         }
 
         if (1 === preg_match(self::REGEXP_FLOATING_SECONDS_DATE, $duration, $matches)) {
             $interval = new DateInterval($matches['interval']);
-            $interval->f = (int) str_pad($matches['fraction'], 6, '0') / 1_000_000;
+            $interval->f = self::fractionInSeconds((int) str_pad($matches['fraction'], 6, '0'));
 
             return new self($interval);
         }
@@ -89,7 +92,7 @@ final class Duration
             && isset($matches['fraction'])
         ) {
             $interval = new DateInterval(substr($duration, 0, -strlen($matches['fraction']) - 1));
-            $interval->f = (int) $matches['fraction'] / 1_000_000;
+            $interval->f = self::fractionInSeconds((int) $matches['fraction']);
 
             return new self($interval);
         }
@@ -113,7 +116,7 @@ final class Duration
     public static function fromNative(TimeDuration $duration): self
     {
         $dateInterval = new DateInterval('PT'.$duration->seconds.'S');
-        $dateInterval->f = $duration->nanoseconds / 1_000_000_000;
+        $dateInterval->f = self::fractionInSeconds(intdiv($duration->nanoseconds, 1_000));
         $dateInterval->invert = $duration->negative ? 1 : 0;
 
         return new self($dateInterval);
@@ -138,10 +141,19 @@ final class Duration
 
         $duration = new DateInterval('PT0S');
         $duration->s = $seconds;
-        $duration->f = $fractions / 1_000_000;
+        $duration->f = self::fractionInSeconds($fractions);
         $duration->invert = $negative;
 
         return new self($duration);
+    }
+
+    private static function fractionInSeconds(int $microseconds): float
+    {
+        $fraction = $microseconds / 1_000_000;
+
+        // DateInterval truncates when converting f back to microseconds.
+        // Nudge only values that would land just below the requested integer.
+        return $fraction * 1_000_000 < $microseconds ? $fraction * (1 + PHP_FLOAT_EPSILON) : $fraction;
     }
 
     /**
