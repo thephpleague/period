@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace League\Period\Chart;
 
+use DateTimeImmutable;
 use League\Period\Period;
 use League\Period\Sequence;
 
@@ -22,6 +23,8 @@ use function ceil;
 use function count;
 use function floor;
 use function implode;
+use function max;
+use function min;
 use function str_pad;
 use function str_repeat;
 
@@ -30,8 +33,8 @@ use function str_repeat;
  */
 final class GanttChart implements Chart
 {
-    private float $start = 0;
-    private float $unit = 1;
+    private int $start = 0;
+    private int $duration = 1;
     /** @var array<string>  */
     private array $emptyLineCharacters;
 
@@ -79,11 +82,11 @@ final class GanttChart implements Chart
     private function setChartScale(Data $dataset): void
     {
         $this->start = 0;
-        $this->unit = 1;
+        $this->duration = 1;
         $length = $dataset->length();
         if (null !== $length) {
             $this->start = $length->startDate->getTimestamp();
-            $this->unit = $this->config->width / $length->timeDuration();
+            $this->duration = max(1, $length->timeDuration());
         }
     }
 
@@ -104,8 +107,9 @@ final class GanttChart implements Chart
      */
     private function periodToCharacters(array $characters, Period $period): array
     {
-        $startIndex = (int) floor(($period->startDate->getTimestamp() - $this->start) * $this->unit);
-        $endIndex = (int) ceil(($period->endDate->getTimestamp() - $this->start) * $this->unit);
+        // An instant is drawn with a single character, even at the end of the line
+        $startIndex = min((int) floor($this->toPosition($period->startDate)), $this->config->width - 1);
+        $endIndex = max((int) ceil($this->toPosition($period->endDate)), $startIndex + 1);
         $periodLength = $endIndex - $startIndex;
 
         array_splice($characters, $startIndex, $periodLength, array_fill(0, $periodLength, $this->config->bodyCharacter));
@@ -113,5 +117,15 @@ final class GanttChart implements Chart
         $characters[$endIndex - 1] = $period->bounds->isEndIncluded() ? $this->config->endIncludedCharacter : $this->config->endExcludedCharacter;
 
         return $characters;
+    }
+
+    /**
+     * Returns the position of a date on the line.
+     *
+     * The division comes last, so that a date falling between two characters gives a whole number.
+     */
+    private function toPosition(DateTimeImmutable $date): float|int
+    {
+        return ($date->getTimestamp() - $this->start) * $this->config->width / $this->duration;
     }
 }

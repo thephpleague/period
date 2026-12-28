@@ -19,6 +19,7 @@ All notable changes to `Period` will be documented in this file
 - `Period::gap` no longer throws for an instant and an interval that starts on the same date and excludes it.
 - `Sequence::gaps` and `Sequence::intersections` sort periods starting on the same date with the one that includes it first, so they no longer report a covered instant as a gap or miss an instant shared by two periods.
 - `Sequence::gaps` no longer returns an empty period between two contiguous periods.
+- `GanttChart` no longer draws lines wider than the configured width, and draws an instant with a single character instead of two or an error.
 
 ### Deprecated
 

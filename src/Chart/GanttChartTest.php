@@ -15,13 +15,19 @@ namespace League\Period\Chart;
 
 use DateTime;
 use DateTimeImmutable;
+use League\Period\Bounds;
 use League\Period\Period;
 use League\Period\Sequence;
 use PHPUnit\Framework\TestCase;
 
+use function explode;
 use function fopen;
 use function rewind;
+use function rtrim;
+use function str_repeat;
 use function stream_get_contents;
+
+use const PHP_EOL;
 
 final class GanttChartTest extends TestCase
 {
@@ -101,6 +107,57 @@ final class GanttChartTest extends TestCase
 
         self::assertStringContainsString('sequenceA                                  ', $data);
         self::assertStringContainsString('sequenceB                                  ', $data);
+    }
+
+    public function testDisplayPeriodsOnTheConfiguredWidth(): void
+    {
+        $dataset = new Dataset([
+            ['A', Period::fromDate('2026-01-05', '2026-01-12')],
+            ['B', Period::fromDate('2026-01-12', '2026-01-19')],
+            ['C', Period::fromDate('2026-01-19', '2026-01-26')],
+        ]);
+
+        self::assertSame([
+            ' A [------------------)                                        ',
+            ' B                     [------------------)                    ',
+            ' C                                         [------------------)',
+        ], $this->lines($dataset));
+    }
+
+    public function testDisplayInstants(): void
+    {
+        $dataset = new Dataset([
+            ['A', Period::fromDate('2026-01-01', '2026-01-31')],
+            ['B', Period::fromDate('2026-01-01', '2026-01-01', Bounds::IncludeAll)],
+            ['C', Period::fromDate('2026-01-11', '2026-01-11', Bounds::IncludeAll)],
+            ['D', Period::fromDate('2026-01-31', '2026-01-31', Bounds::IncludeAll)],
+        ]);
+
+        self::assertSame([
+            ' A [----------------------------------------------------------)',
+            ' B ]                                                           ',
+            ' C                     ]                                       ',
+            ' D                                                            ]',
+        ], $this->lines($dataset));
+    }
+
+    public function testDisplayASingleInstant(): void
+    {
+        $dataset = new Dataset([['A', Period::fromDate('2026-01-01', '2026-01-01', Bounds::IncludeAll)]]);
+
+        self::assertSame([' A ]'.str_repeat(' ', 59)], $this->lines($dataset));
+    }
+
+    /**
+     * @return array<string>
+     */
+    private function lines(Dataset $dataset): array
+    {
+        $graph = new GanttChart(GanttChartConfig::fromStream($this->stream, Terminal::Colorless));
+        $graph->stroke($dataset);
+        rewind($this->stream);
+
+        return explode(PHP_EOL, rtrim((string) stream_get_contents($this->stream), PHP_EOL));
     }
 
     public function testConstructor(): void
