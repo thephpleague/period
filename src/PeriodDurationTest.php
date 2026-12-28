@@ -348,6 +348,26 @@ final class PeriodDurationTest extends PeriodTestCase
         self::assertSame($expected, $result);
     }
 
+    public function testSplitForwardKeepsFirstChunkForEveryBounds(): void
+    {
+        foreach (Bounds::cases() as $bounds) {
+            $period = Period::fromDate('2015-01-01', '2015-01-06', $bounds);
+            $list = [...$period->splitForward('2 DAYS')];
+
+            $result = array_map(fn (Period $range): array => [
+                'start' => $range->startDate->format('Y-m-d H:i:s'),
+                'end'   => $range->endDate->format('Y-m-d H:i:s'),
+                'bounds' => $range->bounds,
+            ], $list);
+
+            self::assertSame([
+                ['start' => '2015-01-01 00:00:00', 'end' => '2015-01-03 00:00:00', 'bounds' => $bounds],
+                ['start' => '2015-01-03 00:00:00', 'end' => '2015-01-05 00:00:00', 'bounds' => $bounds],
+                ['start' => '2015-01-05 00:00:00', 'end' => '2015-01-06 00:00:00', 'bounds' => $bounds],
+            ], $result, $bounds->name);
+        }
+    }
+
     public function testSplitBackwardsWithInconsistentInterval(): void
     {
         $period = Period::fromDate('2010-01-01', '2010-01-02');
