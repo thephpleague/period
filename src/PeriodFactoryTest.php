@@ -320,6 +320,28 @@ final class PeriodFactoryTest extends PeriodTestCase
         self::assertEquals($period, $alt_period);
     }
 
+    public function testCalendarPeriodsWhenTheClocksGoForwardAtMidnight(): void
+    {
+        // in Chagos 1996-01-01, a Monday, starts at 01:00
+        date_default_timezone_set('Indian/Chagos');
+        $periods = [
+            [Period::fromDay(1995, 12, 31), Period::fromDay(1996, 1, 1), Period::fromDay(1996, 1, 2)],
+            [Period::fromIsoWeek(1995, 52), Period::fromIsoWeek(1996, 1), Period::fromIsoWeek(1996, 2)],
+            [Period::fromMonth(1995, 12), Period::fromMonth(1996, 1), Period::fromMonth(1996, 2)],
+            [Period::fromQuarter(1995, 4), Period::fromQuarter(1996, 1), Period::fromQuarter(1996, 2)],
+            [Period::fromSemester(1995, 2), Period::fromSemester(1996, 1), Period::fromSemester(1996, 2)],
+            [Period::fromYear(1995), Period::fromYear(1996), Period::fromYear(1997)],
+            [Period::fromIsoYear(1995), Period::fromIsoYear(1996), Period::fromIsoYear(1997)],
+        ];
+
+        foreach ($periods as [$previous, $current, $next]) {
+            self::assertSame('1996-01-01 01:00', $current->startDate->format('Y-m-d H:i'));
+            self::assertSame('00:00', $current->endDate->format('H:i'));
+            self::assertTrue($previous->bordersOnStart($current));
+            self::assertTrue($current->bordersOnStart($next));
+        }
+    }
+
     public function testHour(): void
     {
         $today = new class ('2008-07-01T22:35:17.123456+08:00') extends DateTimeImmutable {

@@ -275,14 +275,18 @@ final class Period implements JsonSerializable
     {
         $startDate = (new DateTimeImmutable())->setDate($year, 1, 1)->setTime(0, 0);
 
-        return new self($startDate, $startDate->add(new DateInterval('P1Y')), $bounds);
+        return new self($startDate, $startDate->add(new DateInterval('P1Y'))->setTime(0, 0), $bounds);
     }
 
     public static function fromIsoYear(int $year, Bounds $bounds = Bounds::IncludeStartExcludeEnd): self
     {
-        $today = (new DateTimeImmutable())->setTime(0, 0);
+        $today = new DateTimeImmutable();
 
-        return new self($today->setISODate($year, 1), $today->setISODate($year + 1, 1), $bounds);
+        return new self(
+            $today->setISODate($year, 1)->setTime(0, 0),
+            $today->setISODate($year + 1, 1)->setTime(0, 0),
+            $bounds
+        );
     }
 
     public static function fromSemester(int $year, int $semester, Bounds $bounds = Bounds::IncludeStartExcludeEnd): self
@@ -290,7 +294,7 @@ final class Period implements JsonSerializable
         $month = (($semester - 1) * 6) + 1;
         $startDate = (new DateTimeImmutable())->setDate($year, $month, 1)->setTime(0, 0);
 
-        return new self($startDate, $startDate->add(new DateInterval('P6M')), $bounds);
+        return new self($startDate, $startDate->add(new DateInterval('P6M'))->setTime(0, 0), $bounds);
     }
 
     public static function fromQuarter(int $year, int $quarter, Bounds $bounds = Bounds::IncludeStartExcludeEnd): self
@@ -298,28 +302,28 @@ final class Period implements JsonSerializable
         $month = (($quarter - 1) * 3) + 1;
         $startDate = (new DateTimeImmutable())->setDate($year, $month, 1)->setTime(0, 0);
 
-        return new self($startDate, $startDate->add(new DateInterval('P3M')), $bounds);
+        return new self($startDate, $startDate->add(new DateInterval('P3M'))->setTime(0, 0), $bounds);
     }
 
     public static function fromMonth(int $year, int $month, Bounds $bounds = Bounds::IncludeStartExcludeEnd): self
     {
         $startDate = (new DateTimeImmutable())->setDate($year, $month, 1)->setTime(0, 0);
 
-        return new self($startDate, $startDate->add(new DateInterval('P1M')), $bounds);
+        return new self($startDate, $startDate->add(new DateInterval('P1M'))->setTime(0, 0), $bounds);
     }
 
     public static function fromIsoWeek(int $year, int $week, Bounds $bounds = Bounds::IncludeStartExcludeEnd): self
     {
         $startDate = (new DateTimeImmutable())->setISODate($year, $week)->setTime(0, 0);
 
-        return new self($startDate, $startDate->add(new DateInterval('P7D')), $bounds);
+        return new self($startDate, $startDate->add(new DateInterval('P7D'))->setTime(0, 0), $bounds);
     }
 
     public static function fromDay(int $year, int $month, int $day, Bounds $bounds = Bounds::IncludeStartExcludeEnd): self
     {
         $startDate = (new DateTimeImmutable())->setDate($year, $month, $day)->setTime(0, 0);
 
-        return new self($startDate, $startDate->add(new DateInterval('P1D')), $bounds);
+        return new self($startDate, $startDate->add(new DateInterval('P1D'))->setTime(0, 0), $bounds);
     }
 
     /**************************************************
@@ -1240,10 +1244,8 @@ final class Period implements JsonSerializable
             $startDate = $this->startDate;
         }
 
-        $endDate = DatePoint::fromDate($this->endDate)->day()->endDate;
-        if ($this->endDate->add(new DateInterval('P1D')) == $endDate) {
-            $endDate = $this->endDate;
-        }
+        $endDay = DatePoint::fromDate($this->endDate)->day();
+        $endDate = $this->endDate == $endDay->startDate ? $this->endDate : $endDay->endDate;
 
         return $this->newInstance(new self($startDate, $endDate, $this->bounds));
     }
@@ -1261,10 +1263,8 @@ final class Period implements JsonSerializable
             $startDate = $this->startDate;
         }
 
-        $endDate = DatePoint::fromDate($this->endDate)->isoWeek()->endDate;
-        if ($this->endDate->add(new DateInterval('P7D')) == $endDate) {
-            $endDate = $this->endDate;
-        }
+        $endIsoWeek = DatePoint::fromDate($this->endDate)->isoWeek();
+        $endDate = $this->endDate == $endIsoWeek->startDate ? $this->endDate : $endIsoWeek->endDate;
 
         return $this->newInstance(new self($startDate, $endDate, $this->bounds));
     }
@@ -1282,10 +1282,8 @@ final class Period implements JsonSerializable
             $startDate = $this->startDate;
         }
 
-        $endDate = DatePoint::fromDate($this->endDate)->month()->endDate;
-        if ($this->endDate->add(new DateInterval('P1M')) == $endDate) {
-            $endDate = $this->endDate;
-        }
+        $endMonth = DatePoint::fromDate($this->endDate)->month();
+        $endDate = $this->endDate == $endMonth->startDate ? $this->endDate : $endMonth->endDate;
 
         return $this->newInstance(new self($startDate, $endDate, $this->bounds));
     }
@@ -1303,10 +1301,8 @@ final class Period implements JsonSerializable
             $startDate = $this->startDate;
         }
 
-        $endDate = DatePoint::fromDate($this->endDate)->quarter()->endDate;
-        if ($this->endDate->add(new DateInterval('P3M')) == $endDate) {
-            $endDate = $this->endDate;
-        }
+        $endQuarter = DatePoint::fromDate($this->endDate)->quarter();
+        $endDate = $this->endDate == $endQuarter->startDate ? $this->endDate : $endQuarter->endDate;
 
         return $this->newInstance(new self($startDate, $endDate, $this->bounds));
     }
@@ -1324,10 +1320,8 @@ final class Period implements JsonSerializable
             $startDate = $this->startDate;
         }
 
-        $endDate = DatePoint::fromDate($this->endDate)->semester()->endDate;
-        if ($this->endDate->add(new DateInterval('P6M')) == $endDate) {
-            $endDate = $this->endDate;
-        }
+        $endSemester = DatePoint::fromDate($this->endDate)->semester();
+        $endDate = $this->endDate == $endSemester->startDate ? $this->endDate : $endSemester->endDate;
 
         return $this->newInstance(new self($startDate, $endDate, $this->bounds));
     }
@@ -1345,10 +1339,8 @@ final class Period implements JsonSerializable
             $startDate = $this->startDate;
         }
 
-        $endDate = DatePoint::fromDate($this->endDate)->year()->endDate;
-        if ($this->endDate->add(new DateInterval('P1Y')) == $endDate) {
-            $endDate = $this->endDate;
-        }
+        $endYear = DatePoint::fromDate($this->endDate)->year();
+        $endDate = $this->endDate == $endYear->startDate ? $this->endDate : $endYear->endDate;
 
         return $this->newInstance(new self($startDate, $endDate, $this->bounds));
     }

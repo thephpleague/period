@@ -210,11 +210,7 @@ final class DatePoint
      */
     public function day(Bounds $bounds = Bounds::IncludeStartExcludeEnd): Period
     {
-        return Period::after(
-            $this->date->setTime(0, 0),
-            new DateInterval('P1D'),
-            $bounds
-        );
+        return self::fromMidnight($this->date, 'P1D', $bounds);
     }
 
     /**
@@ -225,14 +221,13 @@ final class DatePoint
      */
     public function isoWeek(Bounds $bounds = Bounds::IncludeStartExcludeEnd): Period
     {
-        return Period::after(
+        return self::fromMidnight(
             $this->date
-                ->setTime(0, 0)
                 ->setISODate(
                     (int) $this->date->format('o'),
                     (int) $this->date->format('W')
                 ),
-            new DateInterval('P7D'),
+            'P7D',
             $bounds
         );
     }
@@ -245,15 +240,14 @@ final class DatePoint
      */
     public function month(Bounds $bounds = Bounds::IncludeStartExcludeEnd): Period
     {
-        return Period::after(
+        return self::fromMidnight(
             $this->date
-                ->setTime(0, 0)
                 ->setDate(
                     (int) $this->date->format('Y'),
                     (int) $this->date->format('n'),
                     1
                 ),
-            new DateInterval('P1M'),
+            'P1M',
             $bounds
         );
     }
@@ -266,15 +260,14 @@ final class DatePoint
      */
     public function quarter(Bounds $bounds = Bounds::IncludeStartExcludeEnd): Period
     {
-        return Period::after(
+        return self::fromMidnight(
             $this->date
-                ->setTime(0, 0)
                 ->setDate(
                     (int) $this->date->format('Y'),
                     (intdiv((int) $this->date->format('n') - 1, 3) * 3) + 1,
                     1
                 ),
-            new DateInterval('P3M'),
+            'P3M',
             $bounds
         );
     }
@@ -287,15 +280,14 @@ final class DatePoint
      */
     public function semester(Bounds $bounds = Bounds::IncludeStartExcludeEnd): Period
     {
-        return Period::after(
+        return self::fromMidnight(
             $this->date
-                ->setTime(0, 0)
                 ->setDate(
                     (int) $this->date->format('Y'),
                     (intdiv((int) $this->date->format('n') - 1, 6) * 6) + 1,
                     1
                 ),
-            new DateInterval('P6M'),
+            'P6M',
             $bounds
         );
     }
@@ -308,11 +300,10 @@ final class DatePoint
      */
     public function year(Bounds $bounds = Bounds::IncludeStartExcludeEnd): Period
     {
-        return Period::after(
+        return self::fromMidnight(
             $this->date
-                ->setTime(0, 0)
                 ->setDate((int) $this->date->format('Y'), 1, 1),
-            new DateInterval('P1Y'),
+            'P1Y',
             $bounds
         );
     }
@@ -328,9 +319,22 @@ final class DatePoint
         $currentIsoYear = (int) $this->date->format('o');
 
         return Period::fromDate(
-            $this->date->setTime(0, 0)->setISODate($currentIsoYear, 1),
-            $this->date->setTime(0, 0)->setISODate($currentIsoYear + 1, 1),
+            $this->date->setISODate($currentIsoYear, 1)->setTime(0, 0),
+            $this->date->setISODate($currentIsoYear + 1, 1)->setTime(0, 0),
             $bounds
         );
+    }
+
+    /**
+     * Returns a Period that starts and ends at the first instant of a day.
+     *
+     * The time is set last on both endpoints, because 00:00 becomes 01:00 on a day
+     * where the clocks go forward at midnight, and that hour would be kept otherwise.
+     */
+    private static function fromMidnight(DateTimeImmutable $startDate, string $duration, Bounds $bounds): Period
+    {
+        $startDate = $startDate->setTime(0, 0);
+
+        return Period::fromDate($startDate, $startDate->add(new DateInterval($duration))->setTime(0, 0), $bounds);
     }
 }

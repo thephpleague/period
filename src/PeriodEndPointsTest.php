@@ -25,6 +25,7 @@ namespace League\Period;
 use DateInterval;
 use DateTime;
 use DateTimeImmutable;
+use DateTimeZone;
 
 final class PeriodEndPointsTest extends PeriodTestCase
 {
@@ -394,5 +395,24 @@ final class PeriodEndPointsTest extends PeriodTestCase
         self::assertSame('2018-12-31', $snapped->startDate->format('Y-m-d'));
         self::assertSame('2019-12-30', $snapped->endDate->format('Y-m-d'));
         self::assertSame($snapped, $snapped->snapToIsoYear());
+    }
+
+    public function testSnapToWhenTheClocksGoForwardAtMidnight(): void
+    {
+        // in Chagos 1996-01-01, a Monday, starts at 01:00
+        $timezone = new DateTimeZone('Indian/Chagos');
+        $period = Period::fromDate(
+            new DateTimeImmutable('1995-12-31 12:00', $timezone),
+            new DateTimeImmutable('1996-01-01 01:00', $timezone),
+        );
+        $format = 'Y-m-d H:i';
+
+        self::assertSame('[1995-12-31 00:00, 1996-01-01 01:00)', $period->snapToDay()->toIso80000($format));
+        self::assertSame('[1995-12-25 00:00, 1996-01-01 01:00)', $period->snapToIsoWeek()->toIso80000($format));
+        self::assertSame('[1995-12-01 00:00, 1996-01-01 01:00)', $period->snapToMonth()->toIso80000($format));
+        self::assertSame('[1995-10-01 00:00, 1996-01-01 01:00)', $period->snapToQuarter()->toIso80000($format));
+        self::assertSame('[1995-07-01 00:00, 1996-01-01 01:00)', $period->snapToSemester()->toIso80000($format));
+        self::assertSame('[1995-01-01 00:00, 1996-01-01 01:00)', $period->snapToYear()->toIso80000($format));
+        self::assertSame('[1995-01-02 00:00, 1996-01-01 01:00)', $period->snapToIsoYear()->toIso80000($format));
     }
 }
