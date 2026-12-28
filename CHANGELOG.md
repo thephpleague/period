@@ -10,6 +10,7 @@ All notable changes to `Period` will be documented in this file
 
 ### Fixed
 
+- `Duration::fromIsoString`, `Duration::fromSeconds` and `Duration::fromNative` no longer lose a microsecond when converting fractions such as 0.000249 seconds.
 - `Period::contains` and `Period::isDuring` compare the start dates of two periods ending on the same date, instead of a start date computed from the duration.
 - `Period::snapToIsoYear` rounds a midnight end date up unless it already falls on an ISO year boundary.
 - `Period::fromIso8601` now accepts week durations such as `P2W` on either side of the interval.
