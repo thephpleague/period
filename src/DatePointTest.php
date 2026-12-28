@@ -102,6 +102,21 @@ final class DatePointTest extends TestCase
         ];
     }
 
+    public function testCalendarPeriodsWhenTheClocksGoForwardAtMidnight(): void
+    {
+        // in Havana 2024-03-10 starts at 01:00
+        $datePoint = DatePoint::fromDateString('2024-03-10 10:00', 'America/Havana');
+        $format = 'Y-m-d H:i';
+
+        self::assertSame('[2024-03-10 01:00, 2024-03-11 00:00)', $datePoint->day()->toIso80000($format));
+        self::assertSame('[2024-03-04 00:00, 2024-03-11 00:00)', $datePoint->isoWeek()->toIso80000($format));
+        self::assertSame('[2024-03-01 00:00, 2024-04-01 00:00)', $datePoint->month()->toIso80000($format));
+        self::assertSame('[2024-01-01 00:00, 2024-04-01 00:00)', $datePoint->quarter()->toIso80000($format));
+        self::assertSame('[2024-01-01 00:00, 2024-07-01 00:00)', $datePoint->semester()->toIso80000($format));
+        self::assertSame('[2024-01-01 00:00, 2025-01-01 00:00)', $datePoint->year()->toIso80000($format));
+        self::assertSame('[2024-01-01 00:00, 2024-12-30 00:00)', $datePoint->isoYear()->toIso80000($format));
+    }
+
     #[DataProvider('isAfterProvider')]
     public function testIsAfter(Period $interval, DateTimeInterface $input, bool $expected): void
     {
