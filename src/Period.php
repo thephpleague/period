@@ -798,16 +798,17 @@ final class Period implements JsonSerializable
      */
     public function splitForward(Period|Duration|TimeDuration|DateInterval|string $duration): Generator
     {
+        $startDate = $this->startDate;
         $duration = self::filterDuration($duration);
-        /** @var DateTimeImmutable $startDate */
-        foreach ($this->rangeForward($duration) as $startDate) {
+        do {
             $endDate = $startDate->add($duration);
             if ($endDate > $this->endDate) {
                 $endDate = $this->endDate;
             }
+            yield new self($startDate, $endDate, $this->bounds);
 
-            yield self::fromDate($startDate, $endDate, $this->bounds);
-        }
+            $startDate = $endDate;
+        } while ($startDate < $this->endDate);
     }
 
     /**
