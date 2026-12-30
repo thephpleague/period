@@ -208,6 +208,14 @@ final class DurationTest extends TestCase
                 'input' => 'PT5M23658F',
                 'expected' => 'PT5M0.023658S',
             ],
+            'IsoString with fraction only' => [
+                'input' => 'PT23658F',
+                'expected' => 'PT0.023658S',
+            ],
+            'IsoString with date and fraction only' => [
+                'input' => 'P1DT23658F',
+                'expected' => 'P1DT0.023658S',
+            ],
         ];
     }
 
