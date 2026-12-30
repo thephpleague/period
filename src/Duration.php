@@ -91,7 +91,11 @@ final class Duration
         if (1 === preg_match(self::REGEXP_FRACTION_DESIGNATOR, $duration, $matches)
             && isset($matches['fraction'])
         ) {
-            $interval = new DateInterval(substr($duration, 0, -strlen($matches['fraction']) - 1));
+            $specification = substr($duration, 0, -strlen($matches['fraction']) - 1);
+            if ('T' === substr($specification, -1)) {
+                $specification .= '0S';
+            }
+            $interval = new DateInterval($specification);
             $interval->f = self::fractionInSeconds((int) $matches['fraction']);
 
             return new self($interval);
