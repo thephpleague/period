@@ -25,6 +25,7 @@ namespace League\Period;
 use DateInterval;
 use DateTime;
 use DateTimeImmutable;
+use DateTimeZone;
 
 final class PeriodEndPointsTest extends PeriodTestCase
 {
@@ -394,5 +395,23 @@ final class PeriodEndPointsTest extends PeriodTestCase
         self::assertSame('2018-12-31', $snapped->startDate->format('Y-m-d'));
         self::assertSame('2019-12-30', $snapped->endDate->format('Y-m-d'));
         self::assertSame($snapped, $snapped->snapToIsoYear());
+    }
+
+    public function testDurationsAreSubtractedWhenTheClocksGoForward(): void
+    {
+        // in Paris there is nothing between 02:00 and 03:00 on 2024-03-31
+        $timezone = new DateTimeZone('Europe/Paris');
+        $startDate = new DateTimeImmutable('2024-03-31 03:10', $timezone);
+        $endDate = new DateTimeImmutable('2024-03-31 03:20', $timezone);
+        $period = Period::fromDate($startDate, $endDate);
+        $format = 'Y-m-d H:i';
+
+        self::assertSame('[2024-03-31 01:50, 2024-03-31 03:20)', Period::before($endDate, '30 MINUTES')->toIso80000($format));
+        self::assertSame('[2024-03-31 01:50, 2024-03-31 03:50)', Period::around($endDate, '30 MINUTES')->toIso80000($format));
+        self::assertSame('[2024-03-31 01:50, 2024-03-31 03:20)', $period->withDurationBeforeEnd('30 MINUTES')->toIso80000($format));
+        self::assertSame('[2024-03-31 01:40, 2024-03-31 03:50)', $period->expand('30 MINUTES')->toIso80000($format));
+        self::assertSame('[2024-03-31 01:40, 2024-03-31 01:50)', $period->move('-30 MINUTES')->toIso80000($format));
+        self::assertSame('[2024-03-31 01:40, 2024-03-31 03:20)', $period->moveStartDate('-30 MINUTES')->toIso80000($format));
+        self::assertSame('[2024-03-30 03:10, 2024-03-31 01:50)', $period->moveStartDate('-1 DAY')->moveEndDate('-30 MINUTES')->toIso80000($format));
     }
 }

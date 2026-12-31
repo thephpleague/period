@@ -24,6 +24,7 @@ namespace League\Period;
 
 use DateInterval;
 use DateTimeImmutable;
+use DateTimeZone;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -398,5 +399,45 @@ final class PeriodDurationTest extends PeriodTestCase
         $splits = $period->splitBackwards(new DateInterval('PT30M'));
 
         self::assertSame(10, iterator_count($splits));
+    }
+
+    public function testSplitBackwardsWhenTheClocksGoForward(): void
+    {
+        // in New York 2024-03-10 lasts 23 hours, there is nothing between 02:00 and 03:00
+        date_default_timezone_set('America/New_York');
+        $period = Period::fromDay(2024, 3, 10);
+
+        foreach (['1 HOUR' => 23, '30 MINUTES' => 46, '15 MINUTES' => 92] as $duration => $expected) {
+            $count = 0;
+            $last = $period;
+            foreach ($period->splitBackwards($duration) as $innerPeriod) {
+                $last = $innerPeriod;
+                if (++$count > $expected) {
+                    break;
+                }
+            }
+
+            self::assertSame($expected, $count, $duration);
+            self::assertEquals($period->startDate, $last->startDate, $duration);
+        }
+    }
+
+    public function testRangeBackwardsWhenTheClocksGoForward(): void
+    {
+        $timezone = new DateTimeZone('Europe/Paris');
+        $period = Period::fromDate(
+            new DateTimeImmutable('2024-03-31 01:00', $timezone),
+            new DateTimeImmutable('2024-03-31 04:00', $timezone),
+        );
+
+        $list = [];
+        foreach ($period->rangeBackwards('30 MINUTES') as $date) {
+            $list[] = $date->format('H:i');
+            if (count($list) > 4) {
+                break;
+            }
+        }
+
+        self::assertSame(['03:30', '03:00', '01:30', '01:00'], $list);
     }
 }

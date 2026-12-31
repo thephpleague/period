@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace League\Period;
 
+use Closure;
 use DateInterval;
 use DatePeriod;
 use DateTimeImmutable;
@@ -194,6 +195,36 @@ final class Period implements JsonSerializable
         };
     }
 
+    private static function addTo(DateTimeImmutable $date, DateInterval $duration): DateTimeImmutable
+    {
+        return self::shift($date, fn (DateTimeImmutable $date): DateTimeImmutable => $date->add($duration));
+    }
+
+    private static function subtractFrom(DateTimeImmutable $date, DateInterval $duration): DateTimeImmutable
+    {
+        return self::shift($date, fn (DateTimeImmutable $date): DateTimeImmutable => $date->sub($duration));
+    }
+
+    /**
+     * Shifts a date and makes sure that it goes in the right direction.
+     *
+     * When the clocks go forward from 02:00 to 03:00, '15 MINUTES' before 03:00 is 02:45.
+     * PHP turns this missing time into 03:45, so it is computed with a fixed offset instead.
+     *
+     * @param Closure(DateTimeImmutable): DateTimeImmutable $shift
+     */
+    private static function shift(DateTimeImmutable $date, Closure $shift): DateTimeImmutable
+    {
+        $shifted = $shift($date);
+        $fixedDate = $date->setTimezone(new DateTimeZone($date->format('P')));
+        $fixedShifted = $shift($fixedDate);
+
+        return match ($shifted <=> $date) {
+            $fixedShifted <=> $fixedDate => $shifted,
+            default => $fixedShifted->setTimezone($date->getTimezone()),
+        };
+    }
+
     /**
      * Creates new instance from a starting timestamp endpoint and ending timestamp.
      */
@@ -234,7 +265,7 @@ final class Period implements JsonSerializable
         $midpoint = self::filterDatePoint($midpoint);
         $duration = self::filterDuration($duration);
 
-        return new self($midpoint->sub($duration), $midpoint->add($duration), $bounds);
+        return new self(self::subtractFrom($midpoint, $duration), $midpoint->add($duration), $bounds);
     }
 
     /**
@@ -247,7 +278,7 @@ final class Period implements JsonSerializable
     ): self {
         $endDate = self::filterDatePoint($endDate);
 
-        return new self($endDate->sub(self::filterDuration($duration)), $endDate, $bounds);
+        return new self(self::subtractFrom($endDate, self::filterDuration($duration)), $endDate, $bounds);
     }
 
     /**
@@ -770,16 +801,16 @@ final class Period implements JsonSerializable
     {
         $timeDelta = self::filterDuration($timeDelta);
         [$endDate, $startDate, $compare] = match ($this->bounds) {
-            Bounds::IncludeStartExcludeEnd => [$this->endDate->sub($timeDelta), $this->startDate, fn (DateTimeImmutable $end, DateTimeImmutable $start): bool => $end >= $start],
+            Bounds::IncludeStartExcludeEnd => [self::subtractFrom($this->endDate, $timeDelta), $this->startDate, fn (DateTimeImmutable $end, DateTimeImmutable $start): bool => $end >= $start],
             Bounds::ExcludeStartIncludeEnd => [$this->endDate, $this->startDate, fn (DateTimeImmutable $end, DateTimeImmutable $start): bool => $end > $start],
             Bounds::IncludeAll => [$this->endDate, $this->startDate, fn (DateTimeImmutable $end, DateTimeImmutable $start): bool => $end >= $start],
-            Bounds::ExcludeAll => [$this->endDate->sub($timeDelta), $this->startDate, fn (DateTimeImmutable $end, DateTimeImmutable $start): bool => $end > $start],
+            Bounds::ExcludeAll => [self::subtractFrom($this->endDate, $timeDelta), $this->startDate, fn (DateTimeImmutable $end, DateTimeImmutable $start): bool => $end > $start],
         };
 
         while ($compare($endDate, $startDate)) {
             yield $endDate;
 
-            $endDate = $endDate->sub($timeDelta);
+            $endDate = self::subtractFrom($endDate, $timeDelta);
         }
     }
 
@@ -829,7 +860,7 @@ final class Period implements JsonSerializable
         $endDate = $this->endDate;
         $duration = self::filterDuration($duration);
         do {
-            $startDate = $endDate->sub($duration);
+            $startDate = self::subtractFrom($endDate, $duration);
             if ($startDate < $this->startDate) {
                 $startDate = $this->startDate;
             }
@@ -1095,7 +1126,7 @@ final class Period implements JsonSerializable
      */
     public function withDurationBeforeEnd(Period|Duration|TimeDuration|DateInterval|string $duration): self
     {
-        return $this->startingOn($this->endDate->sub(self::filterDuration($duration)));
+        return $this->startingOn(self::subtractFrom($this->endDate, self::filterDuration($duration)));
     }
 
     /**
@@ -1107,7 +1138,7 @@ final class Period implements JsonSerializable
      */
     public function moveStartDate(Period|Duration|TimeDuration|DateInterval|string $duration): self
     {
-        return $this->startingOn($this->startDate->add(self::filterDuration($duration)));
+        return $this->startingOn(self::addTo($this->startDate, self::filterDuration($duration)));
     }
 
     /**
@@ -1119,7 +1150,7 @@ final class Period implements JsonSerializable
      */
     public function moveEndDate(Period|Duration|TimeDuration|DateInterval|string $duration): self
     {
-        return $this->endingOn($this->endDate->add(self::filterDuration($duration)));
+        return $this->endingOn(self::addTo($this->endDate, self::filterDuration($duration)));
     }
 
     /**
@@ -1134,7 +1165,7 @@ final class Period implements JsonSerializable
         $duration = self::filterDuration($duration);
 
         return $this->newInstance(
-            new self($this->startDate->add($duration), $this->endDate->add($duration), $this->bounds)
+            new self(self::addTo($this->startDate, $duration), self::addTo($this->endDate, $duration), $this->bounds)
         );
     }
 
@@ -1160,7 +1191,7 @@ final class Period implements JsonSerializable
         $duration = self::filterDuration($duration);
 
         return $this->newInstance(
-            new self($this->startDate->sub($duration), $this->endDate->add($duration), $this->bounds)
+            new self(self::subtractFrom($this->startDate, $duration), self::addTo($this->endDate, $duration), $this->bounds)
         );
     }
 
@@ -1414,12 +1445,12 @@ final class Period implements JsonSerializable
         $timeDelta = self::filterDuration($timeDelta);
         $date = $this->endDate;
         if (InitialDatePresence::Excluded === $endDatePresence) {
-            $date = $this->endDate->sub($timeDelta);
+            $date = self::subtractFrom($this->endDate, $timeDelta);
         }
 
         while ($date > $this->startDate) {
             yield $date;
-            $date = $date->sub($timeDelta);
+            $date = self::subtractFrom($date, $timeDelta);
         }
     }
 
